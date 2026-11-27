@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15101a">
+  <meta name="description" content="Осмотрите ночную мастерскую часовщика и раскройте дело о пропавшем чертеже.">
+  <title>Дело о пропавшем чертеже</title>
+  <link rel="icon" type="image/webp" href="assets/loupe.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script src="translations.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="archive">
+    <header class="masthead">
+      <div class="wordmark">
+        <span class="wordmark-seal" aria-hidden="true"><span class="loupe-icon"></span></span>
+        <span class="wordmark-name" data-i18n="wordmark">Архив дел</span>
+      </div>
+      <div class="masthead-tools">
+        <label class="language-picker">
+          <span class="sr-only" data-i18n="languageLabel">Язык игры</span>
+          <select id="language-select">
+            <option value="ru" lang="ru">Русский</option>
+            <option value="en" lang="en">English</option>
+            <option value="kk" lang="kk">Қазақша</option>
+          </select>
+        </label>
+        <div class="progress" data-i18n-aria="cluesLabel" aria-label="Улики">
+          <span class="progress-label" data-i18n="cluesLabel">Улики</span>
+          <span class="progress-marks" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="progress-total"><span id="clue-count">0</span><span class="progress-divider">/</span>4</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1 data-i18n="siteTitle">Дело о пропавшем чертеже</h1>
+        <p data-i18n="intro">Осмотрите мастерскую и выясните, куда исчез чертёж.</p>
+      </div>
+
+      <div class="investigation">
+        <div class="workshop">
+          <figure class="scene" aria-labelledby="workshop-caption">
+            <div class="artboard">
+              <img class="room-art" data-i18n-alt="workshopAlt" src="assets/workshop.webp" alt="Ночная мастерская часовщика. За окном идёт дождь, а лампа освещает верстак с вещами мастера." width="1536" height="1024" fetchpriority="high">
+              <span class="lamplight" aria-hidden="true"></span>
+              <button type="button" class="hotspot" data-clue="watch" style="--x: 23.2%; --y: 72.5%;" aria-label="Осмотреть предмет у края стола" aria-haspopup="dialog"></button>
+              <button type="button" class="hotspot" data-clue="tracing" style="--x: 44.5%; --y: 65.3%;" aria-label="Осмотреть предмет под лампой" aria-haspopup="dialog"></button>
+              <button type="button" class="hotspot" data-clue="key" style="--x: 63.8%; --y: 79.2%;" aria-label="Осмотреть предмет в передней части стола" aria-haspopup="dialog"></button>
+              <button type="button" class="hotspot" data-clue="letter" style="--x: 78.3%; --y: 67.4%;" aria-label="Осмотреть предмет справа на столе" aria-haspopup="dialog"></button>
+              <button type="button" class="hotspot clock-hotspot" id="inspect-clock" style="--x: 87.25%; --y: 17.9%;" data-i18n-aria="inspectClock" aria-label="Осмотреть напольные часы" aria-haspopup="dialog"></button>
+            </div>
+            <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <figcaption id="workshop-caption" class="scene-caption" data-i18n="workshopCaption">Мастерская часовщика</figcaption>
+          </figure>
+          <p class="workshop-hint"><span class="hint-mark" aria-hidden="true"></span><span data-i18n="workshopHint">Осматривайте предметы и сверяйтесь с блокнотом</span></p>
+        </div>
+
+        <aside class="notebook" aria-labelledby="notebook-title">
+          <div class="notebook-paper">
+            <header class="notebook-heading">
+              <h2 id="notebook-title" data-i18n="notebook">Блокнот</h2>
+              <p data-i18n="caseNotes">Заметки по делу</p>
+            </header>
+            <div class="notebook-body">
+              <div class="empty-notebook" id="empty-notebook">
+                <img src="assets/loupe.webp" width="165" height="150" alt="">
+                <h3 data-i18n="emptyNotebook">Пока пусто</h3>
+                <p data-i18n="emptyNotebookDescription">Здесь появятся ваши заметки, когда вы осмотрите важные улики.</p>
+              </div>
+              <ul class="entries" id="entries" data-i18n-aria="foundClues" aria-label="Найденные улики" hidden></ul>
+              <details class="case-theory" id="theory-details" hidden>
+                <summary id="theory-summary">Проверить версию</summary>
+                <form class="theory-form" id="theory-form" novalidate>
+                  <fieldset>
+                    <legend data-i18n="theoryQuestion">Что случилось с чертежом?</legend>
+                    <label class="theory-choice">
+                      <input type="radio" name="theory" value="stolen" required>
+                      <span data-i18n="theoryStolen">Его украли</span>
+                    </label>
+                    <label class="theory-choice">
+                      <input type="radio" name="theory" value="hidden" required>
+                      <span data-i18n="theoryHidden">Мастер спрятал его сам</span>
+                    </label>
+                  </fieldset>
+                  <label class="theory-evidence-label" for="theory-evidence" data-i18n="theoryEvidence">Улика в пользу версии</label>
+                  <select id="theory-evidence" required>
+                    <option value="" data-i18n="theoryPlaceholder">Выберите улику</option>
+                  </select>
+                  <button class="ink-button" type="submit" data-i18n="theorySubmit">Сопоставить с уликой</button>
+                  <p class="case-feedback" id="theory-feedback" role="status"></p>
+                </form>
+                <p class="theory-result" id="theory-result" tabindex="-1" hidden></p>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="sr-only" id="announcement" role="status"></div>
+  <dialog class="evidence" id="evidence" aria-labelledby="evidence-title" aria-describedby="evidence-description">
+    <div class="evidence-paper">
+      <button class="close-button" id="close-evidence" type="button" data-i18n-aria="closeEvidence" aria-label="Закрыть окно" autofocus><span aria-hidden="true"></span></button>
+      <span class="evidence-kicker" data-i18n="clueLabel">Улика</span>
+      <img class="evidence-sketch" id="evidence-sketch" width="190" height="128" alt="">
+      <h2 id="evidence-title"></h2>
+      <p id="evidence-description"></p>
+      <button class="ink-button" id="evidence-action" type="button"></button>
+    </div>
+  </dialog>
+  <dialog class="evidence clock-dialog" id="clock-dialog" aria-labelledby="clock-title" aria-describedby="clock-description">
+    <div class="evidence-paper clock-paper">
+      <button class="close-button" id="close-clock" type="button" data-i18n-aria="closeClock" aria-label="Закрыть часы" autofocus><span aria-hidden="true"></span></button>
+      <span class="evidence-kicker" data-i18n="workshop">Мастерская</span>
+      <h2 id="clock-title" data-i18n="clockTitle">Напольные часы</h2>
+      <p id="clock-description">Под циферблатом видна замочная скважина. Стрелки можно выставить вручную.</p>
+
+      <div id="clock-controls">
+        <div class="clock-dial" aria-hidden="true">
+          <ol class="clock-numerals">
+            <li style="--angle: 30deg;">I</li>
+            <li style="--angle: 60deg;">II</li>
+            <li style="--angle: 90deg;">III</li>
+            <li style="--angle: 120deg;">IV</li>
+            <li style="--angle: 150deg;">V</li>
+            <li style="--angle: 180deg;">VI</li>
+            <li style="--angle: 210deg;">VII</li>
+            <li style="--angle: 240deg;">VIII</li>
+            <li style="--angle: 270deg;">IX</li>
+            <li style="--angle: 300deg;">X</li>
+            <li style="--angle: 330deg;">XI</li>
+            <li style="--angle: 0deg;">XII</li>
+          </ol>
+          <span class="clock-crescent"></span>
+          <span class="clock-hand hour-hand"></span>
+          <span class="clock-hand minute-hand"></span>
+          <span class="clock-pin"></span>
+        </div>
+
+        <div class="clock-adjustments">
+          <fieldset class="clock-adjustment">
+            <legend data-i18n="hours">Часы</legend>
+            <div class="clock-stepper">
+              <button type="button" data-clock-unit="hour" data-step="-1" data-i18n-aria="hourBack" aria-label="На час назад">−</button>
+              <output id="clock-hour" data-i18n-aria="hours" aria-label="Часы">12</output>
+              <button type="button" data-clock-unit="hour" data-step="1" data-i18n-aria="hourForward" aria-label="На час вперёд">+</button>
+            </div>
+          </fieldset>
+          <fieldset class="clock-adjustment">
+            <legend data-i18n="minutes">Минуты</legend>
+            <div class="clock-stepper">
+              <button type="button" data-clock-unit="minute" data-step="-1" data-i18n-aria="minuteBack" aria-label="На пять минут назад">−</button>
+              <output id="clock-minute" data-i18n-aria="minutes" aria-label="Минуты">00</output>
+              <button type="button" data-clock-unit="minute" data-step="1" data-i18n-aria="minuteForward" aria-label="На пять минут вперёд">+</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="clock-actions">
+          <button class="ink-button" id="clock-key" type="button">Проверить замок</button>
+          <button class="paper-button" id="clock-hint" type="button" data-i18n="hint">Намёк</button>
+        </div>
+        <p class="case-feedback" id="clock-status" role="status"></p>
+      </div>
+
+      <div class="clock-reveal" id="clock-reveal" hidden>
+        <img class="blueprint-reveal" data-i18n-alt="blueprintAlt" src="assets/blueprint.webp" width="700" height="443" alt="Целый чертёж часового механизма с эскизами шестерён и печатью мастера">
+        <h3 data-i18n="blueprintFound">Чертёж найден</h3>
+        <p data-i18n="blueprintReveal">За циферблатом оказался оригинал. На полях — тот же полумесяц.</p>
+        <button class="ink-button" id="clock-to-notebook" type="button" data-i18n="backToNotebook">К блокноту</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
